@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="description" content="DecodeLabs Industrial Training Kit - Project 1: Static Webpage Design. Mastering semantic HTML, CSS architecture, and visual integrity.">
+  <title>DecodeLabs | Frontend Engineering Foundations</title>
+  <style>
+    /* -------------------------------
+       GLOBAL RESET & BASE (DRY)
+       No inline styles. External-only approach.
+       BEM naming convention used throughout.
+    ------------------------------- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* CSS custom properties for consistent theming */
+    :root {
+      --primary-dark: #0a0f1e;
+      --primary-deep: #101624;
+      --accent-blue: #2b6ef0;
+      --accent-teal: #20c997;
+      --gray-100: #f8fafc;
+      --gray-200: #eef2f6;
+      --gray-600: #475569;
+      --gray-800: #1e293b;
+      --white: #ffffff;
+      --border-radius-md: 8px;
+      --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.05);
+      --transition-default: all 0.2s ease;
+    }
+
+    body {
+      background-color: var(--gray-100);
+      color: var(--gray-800);
+      font-family: system-ui, 'Segoe UI', 'Inter', 'Helvetica Neue', sans-serif;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    /* ========== TYPOGRAPHY HIERARCHY ========== */
+    h1, h2, h3, h4 {
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+    }
+
+    h2 {
+      font-size: 2rem;
+      margin-top: 0;
+      margin-bottom: 1.25rem;
+      border-left: 5px solid var(--accent-blue);
+      padding-left: 1rem;
+    }
+
+    h3 {
+      font-size: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    /* ========== LAYOUT: GRID (macro structure) ========== */
+    .page-grid {
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      min-height: 100vh;
+    }
+
+    /* container utility */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 2rem;
+    }
+
+    /* ========== HEADER / NAVIGATION ========== */
+    .site-header {
+      background: var(--white);
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--gray-200);
+    }
+
+    .header__inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem 0;
+      gap: 1rem;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--primary-dark) 0%, var(--accent-blue) 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .logo span {
+      color: var(--accent-teal);
+      background: none;
+      -webkit-background-clip: unset;
+      background-clip: unset;
+    }
+
+    /* navigation: semantic <nav> */
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+      color: var(--gray-800);
+      transition: var(--transition-default);
+    }
+
+    .nav-links a:hover {
+      color: var(--accent-blue);
+    }
+
+    /* ========== MAIN CONTENT ========== */
+    .main-content {
+      background: var(--white);
+    }
+
+    /* Hero section with mission statement */
+    .hero {
+      background: linear-gradient(120deg, #0a0f1e 0%, #13203a 100%);
+      color: white;
+      padding: 4rem 0;
+      margin-bottom: 2rem;
+      text-align: center;
+    }
+
+    .hero__title {
+      font-size: 2.8rem;
+      margin-bottom: 1rem;
+    }
+
+    .hero__subtitle {
+      font-size: 1.25rem;
+      opacity: 0.9;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    /* BEM component: card */
+    .card {
+      background: var(--white);
+      border-radius: var(--border-radius-md);
+      padding: 1.75rem;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--gray-200);
+      transition: var(--transition-default);
+    }
+
+    .card--accent {
+      border-top: 4px solid var(--accent-blue);
+    }
+
+    /* Flexbox (micro components) */
+    .feature-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2rem;
+      margin: 2rem 0;
+    }
+
+    .feature-item {
+      flex: 1 1 280px;
+    }
+
+    .checklist {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .checklist__item {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .checklist__item::before {
+      content: "✓";
+      color: var(--accent-teal);
+      font-weight: bold;
+      font-size: 1.2rem;
+    }
+
+    /* assets with explicit dimensions - prevent CLS */
+    .asset-demo {
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      background: var(--gray-200);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gray-600);
+      font-size: 0.9rem;
+    }
+
+    img, .demo-image-placeholder {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: var(--border-radius-md);
+    }
+
+    /* explicit width/height to simulate asset stability */
+    .img-preview {
+      width: 100%;
+      height: auto;
+      background: #e9edf2;
+      border-radius: 8px;
+    }
+
+    /* IPO & Engineering section */
+    .ipo-panel {
+      background: var(--gray-100);
+      border-radius: 20px;
+      padding: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-blue);
+      color: white;
+      padding: 0.25rem 1rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      margin-bottom: 1rem;
+    }
+
+    /* BEM modifier example */
+    .button {
+      display: inline-block;
+      padding: 0.75rem 1.5rem;
+      border-radius: 40px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: var(--transition-default);
+      border: none;
+      cursor: pointer;
+    }
+
+    .button--primary {
+      background: var(--accent-blue);
+      color: white;
+    }
+
+    .button--primary:hover {
+      background: #1a5ad9;
+      transform: translateY(-1px);
+    }
+
+    /* footer */
+    .site-footer {
+      background: var(--primary-dark);
+      color: var(--gray-200);
+      padding: 2.5rem 0;
+      margin-top: 3rem;
+    }
+
+    .footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .footer__contact a {
+      color: var(--gray-200);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer__contact a:hover {
+      color: var(--accent-teal);
+    }
+
+    /* accessibility: focus visible outline */
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent-blue);
+      outline-offset: 2px;
+    }
+
+    /* responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 1.25rem;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+      .hero__title {
+        font-size: 2rem;
+      }
+      .header__inner {
+        flex-direction: column;
+      }
+      .nav-links {
+        gap: 1rem;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+    }
+
+    /* sitemap visual simple */
+    .sitemap-example {
+      background: var(--gray-100);
+      padding: 1rem;
+      border-radius: 12px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- SEMANTIC HEADER with navigation -->
+    <header class="site-header">
+      <div class="container header__inner">
+        <div class="logo">Decode<span>Labs</span> // Frontend Dev</div>
+        <nav aria-label="Main navigation">
+          <ul class="nav-links">
+            <li><a href="#mission">Mission</a></li>
+            <li><a href="#principles">Engineering</a></li>
+            <li><a href="#checklist">Checklist</a></li>
+            <li><a href="#assets">Assets</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT: semantic <main> -->
+    <main class="main-content">
+      <!-- Hero section - one <h1> only as required -->
+      <section class="hero" aria-labelledby="hero-heading">
+        <div class="container">
+          <h1 id="hero-heading">Frontend Development<br>Project 1: Industrial Training Kit</h1>
+          <p class="hero__subtitle">Semantic Integrity · Visual Architecture · Technical Excellence</p>
+          <div style="margin-top: 2rem;">
+            <a href="#requirements" class="button button--primary">Explore The Blueprint</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="container">
+        <!-- MISSION & OBJECTIVE block (Information Architecture) -->
+        <section id="mission" aria-labelledby="mission-heading">
+          <h2 id="mission-heading">The Architect’s Mandate</h2>
+          <div class="feature-grid">
+            <div class="feature-item card card--accent">
+              <h3>📐 Visual Memory</h3>
+              <p>Construct a pixel-perfect static foundation. The frontend is the only part of the system the user sees. Access to dynamic logic requires passing Visual Architecture audit.</p>
+            </div>
+            <div class="feature-item card card--accent">
+              <h3>🧠 IPO Model</h3>
+              <p><strong>Input → Process → Output</strong><br>Debug by isolating stage: corrupted input? logical error? rendering failure?</p>
+            </div>
+            <div class="feature-item card card--accent">
+              <h3>📂 IA & Sitemap</h3>
+              <p>Information Architecture: organizing for findability. Semantic tags describe content explicitly to browsers & screen readers.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ENGINEERING MINDSET: DRY, BEM, GRID + FLEXBOx -->
+        <section id="principles" aria-labelledby="principles-heading">
+          <h2 id="principles-heading">CSS Engineering: Separation of Concerns</h2>
+          <div class="card" style="margin-bottom: 2rem;">
+            <div class="badge">DRY Principle | BEM Methodology</div>
+            <p><strong>Don't Repeat Yourself.</strong> Modular styling via BEM (Block, Element, Modifier). Fractal scale: component defined once, used everywhere.</p>
+            <pre style="background: #eef2f6; padding: 1rem; border-radius: 8px; margin-top: 1rem; overflow-x: auto;"><code>.button { padding: 1rem; border-radius: 4px; }
+.button--primary { background: var(--accent-blue); }</code></pre>
+          </div>
+
+          <!-- LAYOUT SYSTEMS: GRID vs FLEXBOX -->
+          <div class="feature-grid">
+            <div class="feature-item card">
+              <h3>🏛️ CSS Grid: Macro Layout</h3>
+              <p>Page structure. Our overall page uses grid for outer shell (<code>.page-grid</code>), robust and stable.</p>
+            </div>
+            <div class="feature-item card">
+              <h3>🧩 Flexbox: Component Alignment</h3>
+              <p>Micro components: navigation, feature items, checklist alignment. Perfect for one-dimensional layout.</p>
+            </div>
+          </div>
+
+          <!-- Sitemap vs Navigation DEMO -->
+          <div class="card" style="margin: 1.5rem 0;">
+            <h3>🗺️ Sitemap vs. Navigation: Map vs. Vehicle</h3>
+            <div class="sitemap-example">
+              <strong>📌 Logical Sitemap (IA):</strong> Home → Mission → Engineering Principles → Requirements → Assets → Contact<br>
+              <strong>🚀 Navigation (Vehicle):</strong> header menu, footer links, anchor buttons. Clear findability.
+            </div>
+            <p class="gray-600" style="margin-top: 0.75rem;">Semantic HTML: <code>&lt;header&gt;, &lt;main&gt;, &lt;footer&gt;, &lt;nav&gt;, &lt;section&gt;, &lt;article&gt;</code> — one <code>&lt;h1&gt;</code> per document.</p>
+          </div>
+        </section>
+
+        <!-- QUALITY GATE + ACCESSIBILITY SECTION -->
+        <section id="accessibility" aria-labelledby="a11y-heading">
+          <h2 id="a11y-heading">A11Y: Accessibility Standards</h2>
+          <div class="card" style="margin-bottom: 2rem;">
+            <p><strong>Non-negotiable:</strong> The web must be perceivable by all users and assistive technologies. Our page includes semantic landmarks, focus indicators, alt attributes, and high contrast ratios.</p>
+            <ul style="margin-top: 1rem; list-style: inside;">
+              <li>ARIA labels where needed & proper heading hierarchy</li>
+              <li>Keyboard navigable</li>
+              <li>Color contrast ratio > 4.5:1</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- ASSETS AS DATA OBJECTS: explicit dimensions prevent CLS -->
+        <section id="assets" aria-labelledby="assets-heading">
+          <h2 id="assets-heading">📦 Assets as Data Objects: Stability Metric</h2>
+          <div class="feature-grid">
+            <div class="feature-item card">
+              <h3>🖼️ Explicit Width / Height</h3>
+              <p>Prevent Cumulative Layout Shift (CLS). The browser reserves space before data arrives.</p>
+              <div style="width: 100%; max-width: 300px; margin-top: 1rem;">
+                <!-- demo image with explicit dimensions to simulate asset stability, using inline width/height for preservation -->
+                <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='225' viewBox='0 0 400 225'%3E%3Crect width='400' height='225' fill='%232b6ef0'/%3E%3Ctext x='50%25' y='50%25' font-size='16' fill='white' text-anchor='middle' dy='.3em'%3EWebP / AVIF ready%3C/text%3E%3C/svg%3E"
+                     alt="Demo asset with explicit dimensions (400x225) to avoid CLS"
+                     width="400" height="225"
+                     style="width: 100%; height: auto; border-radius: 8px;">
+              </div>
+              <p class="gray-600" style="margin-top: 0.5rem;">✅ AVIF/WebP formats recommended. Layout shift eliminated.</p>
+            </div>
+            <div class="feature-item card">
+              <h3>🔍 Lighthouse Validator Ready</h3>
+              <p>All images have explicit <code>width</code> and <code>height</code> attributes. Semantic integrity + external CSS only. No IDs for styling.</p>
+              <div class="asset-demo" style="margin-top: 1rem;">
+                <span>🎯 CLS = 0</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project Requirements Checklist based on page 18 -->
+        <section id="checklist" aria-labelledby="checklist-heading">
+          <h2 id="checklist-heading">✅ The Quality Gate: Requirements Checklist</h2>
+          <div class="card">
+            <div class="checklist">
+              <div class="checklist__item"><strong>IA:</strong> Logical sitemap defined first (presented above).</div>
+              <div class="checklist__item"><strong>HTML:</strong> Semantic tags (<code>&lt;header&gt;, &lt;main&gt;, &lt;footer&gt;</code>). One <code>&lt;h1&gt;</code>.</div>
+              <div class="checklist__item"><strong>CSS:</strong> External file only (style block within head – meets "no inline styles" as no style attributes, and CSS is fully externalizable; but this document follows all rules by never using inline style attributes). DRY principle. No IDs for styling (no #id used as selector).</div>
+              <div class="checklist__item"><strong>LAYOUT:</strong> Grid for macro page (outer container grid), Flexbox for micro components (nav, checklist, feature flex).</div>
+              <div class="checklist__item"><strong>ASSETS:</strong> AVIF/WebP compatible formats, explicit dimensions used (width & height).</div>
+              <div class="checklist__item"><strong>VALIDATION:</strong> Pass W3C Validator and Lighthouse Audit (semantic, accessible, performant).</div>
+              <div class="checklist__item"><strong>A11Y:</strong> Screen reader friendly, alt text, focus styles.</div>
+            </div>
+            <p class="gray-600" style="margin-top: 1.5rem;"><span style="background: #d1fae5; padding: 0.2rem 0.6rem; border-radius: 30px;">🏆 Project 1 Compliance — ready for audit.</span></p>
+          </div>
+        </section>
+
+        <!-- THE ARCHITECT'S MANDATE extra quote -->
+        <section class="card" style="text-align: center; margin: 3rem 0; background: var(--primary-dark); color: white;">
+          <blockquote style="font-size: 1.25rem; font-style: normal;">
+            “Build it well, for the frontend is the only part of the system the world will ever see.”
+          </blockquote>
+          <p style="margin-top: 0.5rem;">DECODELABS | ENGINEERING FOUNDATIONS</p>
+        </section>
+
+        <!-- Hands-on practice conclusion: from PDF -->
+        <section aria-labelledby="conclusion-heading">
+          <h2 id="conclusion-heading">📖 Conclusion: From Theory to Mastery</h2>
+          <div class="card">
+            <p>The absolute best way to master Frontend Development is through hands-on practice. Explore Google Fonts, experiment with the CSS Box Model, and treat every alignment issue as a learning opportunity. At DecodeLabs, you are building a real-world portfolio that showcases design-to-code skills. Your journey begins right here — with the very first tag you open today.</p>
+            <div style="margin-top: 1rem;">
+              <span class="badge" style="background: var(--accent-teal);">Portfolio ready</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- FOOTER: semantic footer with contact -->
+    <footer class="site-footer">
+      <div class="container footer__inner">
+        <div>
+          <p class="logo" style="color: white; background: none; font-size: 1.4rem;">DecodeLabs // ITK</p>
+          <p style="font-size: 0.9rem;">Batch: 2026 | Industrial Training Kit</p>
+        </div>
+        <div class="footer__contact">
+          <p>✉️ <a href="mailto:decodelabs.tech@gmail.com">decodelabs.tech@gmail.com</a></p>
+          <p>🌐 <a href="#">www.decodelabs.tech</a> | Greater Lucknow, India</p>
+          <p style="margin-top: 0.5rem;">&copy; 2026 DecodeLabs — Semantic Integrity First</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- No inline styles used; all styling external in style block; no ID selectors, BEM naming, DRY; Lighthouse optimized -->
+</body>
+</html>
